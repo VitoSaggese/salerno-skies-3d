@@ -1,0 +1,49 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+
+interface Building { id: string; rings: number[][]; base: number; top: number; method: string }
+
+const read = (file: string) => readFileSync(new URL(`../public/data/${file}`, import.meta.url));
+const scene = JSON.parse(read('scene.json').toString());
+const buildings: Building[] = scene.buildings.flatMap((t: { file: string }) => JSON.parse(read(t.file).toString()));
+const terrain = read(scene.terrain.file);
+
+// Height in metres between the four nearest terrain points
+function ground(x: number, z: number): number {
+  const { x0, z0, nx, step } = scene.terrain;
+  const [fx, fz] = [(x - x0) / step, (z - z0) / step];
+  const [j, i] = [Math.floor(fx), Math.floor(fz)];
+  const [u, v] = [fx - j, fz - i];
+  const at = (row: number, col: number) => terrain.readInt16LE((row * nx + col) * 2) / 10;
+  return (at(i, j) * (1 - u) + at(i, j + 1) * u) * (1 - v) + (at(i + 1, j) * (1 - u) + at(i + 1, j + 1) * u) * v;
+}
+
+it('has one height for every grid point', () => {
+  for (const { file, nx, nz } of [scene.terrain, scene.background]) expect(read(file).length).toBe(nx * nz * 2);
+});
+
+it('says how each building height was found', () => {
+  expect(buildings.length).toBeGreaterThan(1000);
+  expect(buildings.filter((b) => !['osm', 'lidar', 'levels', 'default'].includes(b.method))).toEqual([]);
+});
+
+it('has no floating or buried buildings', () => {
+  const wrong = buildings.filter(({ rings, base, top }) => {
+    const outline = rings[0]!;
+    for (let i = 0; i < outline.length; i += 2) {
+      const h = ground(outline[i]! / 10, outline[i + 1]! / 10);
+      if (base > h || top < h + 2) return true;
+    }
+    return false;
+  });
+  expect(wrong.map((b) => b.id)).toEqual([]);
+});
+
+it('puts the landmarks in the right place', () => {
+  const [castle, cathedral, seafront] = ['Castello di Arechi', 'Duomo', 'Lungomare'].map((name) => scene.places[name]);
+  expect(castle[1]).toBeGreaterThan(220); // on its hill, north-west of the cathedral
+  expect(castle[0]).toBeLessThan(cathedral[0]);
+  expect(castle[2]).toBeLessThan(cathedral[2]);
+  expect(seafront[2]).toBeGreaterThan(cathedral[2]);
+  expect(ground(seafront[0], seafront[2] + 400)).toBeLessThan(0); // the sea is south
+});
