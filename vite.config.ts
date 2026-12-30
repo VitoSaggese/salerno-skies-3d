@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  base: './', // percorsi relativi, va anche in una sottocartella
+  base: './', // relative paths, so it also works in a subfolder
   test: { include: ['tests/**/*.test.ts'] },
 });
