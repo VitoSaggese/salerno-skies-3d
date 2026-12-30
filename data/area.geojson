@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Salerno, first version",
+        "content": "Old town, seafront, nearby harbours, Arechi Castle hill"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [14.746, 40.671],
+            [14.772, 40.671],
+            [14.772, 40.688],
+            [14.746, 40.688],
+            [14.746, 40.671]
+          ]
+        ]
+      }
+    }
+  ]
+}
