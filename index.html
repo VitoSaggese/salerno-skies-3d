@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Salerno Skies: Salerno in 3D</title>
+    <meta name="description" content="Salerno, Italy, in 3D in your browser, with the real light, weather and stars of any moment." />
+    <meta name="theme-color" content="#14202b" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main id="scene">
+      <div id="panels">
+        <details id="cityBox" class="box" open>
+          <summary><h1 id="title"></h1><span id="subtitle"></span></summary>
+          <div id="cityContent"></div>
+        </details>
+      </div>
+      <footer><a id="language"></a></footer>
+    </main>
+    <noscript>JavaScript is needed to see Salerno in 3D. <span lang="it">Per vedere Salerno in 3D serve JavaScript.</span></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
