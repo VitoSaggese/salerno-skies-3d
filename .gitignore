@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/raw/*
+!data/raw/.gitkeep
+test-results/
+playwright-report/
+__pycache__/
+.venv/
+.claude/
