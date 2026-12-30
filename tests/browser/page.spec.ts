@@ -34,3 +34,13 @@ test('chosen date, speeds and back to the present', async ({ page }) => {
   await expect(page.locator('.date + .details')).toHaveText(/^In diretta/);
   expect(errors).toEqual([]);
 });
+
+test('nothing sticks out of the panel', async ({ page }) => {
+  await page.goto('/');
+  const box = page.locator('#cityBox');
+  await expect(box.locator('.controls')).toBeVisible();
+  expect(await box.evaluate((e) => {
+    const right = e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight);
+    return [...e.querySelectorAll('input, button')].filter((x) => x.getBoundingClientRect().right > right + 1).length;
+  })).toBe(0);
+});
