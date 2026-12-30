@@ -98,7 +98,7 @@ describe('Orologio', () => {
     expect(stato.leggi().istante).toBe(reale());
   });
 
-  it.each([1, 60, 600] as const)('a %i× avanza in proporzione', (v) => {
+  it.each([0, 1, 600, 3600] as const)('a %i× avanza in proporzione', (v) => {
     const { stato, orologio, passano } = prepara();
     const inizio = utc('2026-07-01T20:00:00Z');
     orologio.vaiA(inizio);
@@ -106,6 +106,17 @@ describe('Orologio', () => {
     passano(500);
     passano(500);
     expect(stato.leggi().istante - inizio).toBe(1000 * v);
+  });
+
+  it('la pausa ferma anche la diretta, poi si riparte da lì', () => {
+    const { stato, orologio, passano, reale } = prepara();
+    const fermo = reale();
+    orologio.cambiaVelocita(0);
+    passano(1000);
+    expect(stato.leggi()).toMatchObject({ inDiretta: false, istante: fermo });
+    orologio.cambiaVelocita(1);
+    passano(1000);
+    expect(stato.leggi().istante).toBe(fermo + 1000);
   });
 
   it('il tempo simulato non salta se la scheda resta nascosta', () => {
