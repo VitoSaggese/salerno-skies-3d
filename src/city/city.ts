@@ -1,4 +1,5 @@
 import { Group, Mesh, MeshLambertMaterial } from 'three';
+import { createBridges } from './bridges';
 import { buildingsGeometry } from './buildings';
 import { loadGrid, loadJson, type Building, type SceneData } from './data';
 import type { Grid } from './grid';
@@ -22,6 +23,7 @@ export async function loadCity(): Promise<City> {
   const group = new Group().add(
     createTerrain(terrain, background, data.ground),
     createSea(),
+    createBridges(data.bridges),
     ...tiles.map((tile) => new Mesh(buildingsGeometry(tile), material)),
   );
   return { group, terrain, places: data.places };
