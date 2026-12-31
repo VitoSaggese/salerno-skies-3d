@@ -20,6 +20,20 @@ The files in `public/data/buildings`, `trees.json`, and the ground and street ma
 - Copernicus includes trees and buildings, so the terrain it fills in can be too high.
 - There is no depth data: the seabed is conventional.
 
+## Landmarks
+
+The models in `public/models` are original, made by `pipeline/landmarks.py`, with outlines from OpenStreetMap.
+
+| Landmark | Measured | Guessed |
+|---|---|---|
+| Cathedral | heights of nave, transept, courtyard and bell tower (LiDAR) | arches, windows, columns, colours |
+| Arechi Castle | heights of tower, high part, courtyard and wings (LiDAR) | battlements, openings, colours |
+| Town hall | heights and courtyard (LiDAR) | porticoes, windows, colours |
+| Crescent | radii and arc (outline) | columns, colours; "about 30 m" high according to the sources |
+| Cruise terminal | outline only | everything else: 11 m is an estimate |
+
+Shapes and dates were checked on Italian Wikipedia and [cattedraledisalerno.it](https://www.cattedraledisalerno.it/).
+
 ## Copernicus notice
 
 > produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved

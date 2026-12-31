@@ -1,6 +1,6 @@
 # City data pipeline
 
-Turns the original data into the small files in `public/data`. It runs only on your computer: the site does not need Python.
+Turns the original data into the small files in `public/data` and `public/models`. It runs only on your computer: the site does not need Python.
 
 The originals are not in the repository. Put them in `data/raw`:
 
@@ -15,6 +15,9 @@ The originals are not in the repository. Put them in `data/raw`:
 python -m venv .venv
 .venv/Scripts/python -m pip install -r pipeline/requirements.txt
 .venv/Scripts/python pipeline/city.py
+.venv/Scripts/python pipeline/landmarks.py
 ```
+
+`landmarks.py` writes the models in `public/models` and needs the buildings made by `city.py`.
 
 On Mac and Linux use `.venv/bin/python`. Licences are in [CREDITS.md](../CREDITS.md).
