@@ -47,3 +47,20 @@ it('puts the landmarks in the right place', () => {
   expect(seafront[2]).toBeGreaterThan(cathedral[2]);
   expect(ground(seafront[0], seafront[2] + 400)).toBeLessThan(0); // the sea is south
 });
+
+it('has trees of a possible height, inside the terrain', () => {
+  const trees: number[] = JSON.parse(read('trees.json').toString());
+  expect(trees.length / 4).toBeGreaterThan(3000);
+  const wrong = [];
+  for (let i = 0; i < trees.length; i += 4) {
+    const [x, z, height, kind] = [trees[i]! / 10, trees[i + 1]! / 10, trees[i + 2]! / 10, trees[i + 3]!];
+    if (height < 3 || height > 28 || ![0, 1].includes(kind) || ground(x, z) <= 0) wrong.push([x, z, height, kind]);
+  }
+  expect(wrong).toEqual([]);
+});
+
+it('has no bridge below the ground', () => {
+  for (const { points } of scene.bridges) {
+    for (let i = 0; i < points.length; i += 3) expect(points[i + 1]).toBeGreaterThan(ground(points[i], points[i + 2]));
+  }
+});
