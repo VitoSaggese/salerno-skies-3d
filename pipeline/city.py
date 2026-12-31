@@ -8,8 +8,10 @@ from shapely.geometry import LineString, box
 from shapely.geometry.polygon import orient
 
 import common as c
+import furniture
 import heights
 import roofs
+import signs
 import streets
 import terrain
 import trees
@@ -166,7 +168,17 @@ def main():
         bridges=bridges(osm, near, h)))
     streets.masks(osm, near)
     footprints = [p for e in osm if e.get("tags", {}).get("building") and (p := c.polygon(e)) is not None]
-    c.write_json("trees.json", trees.trees(osm, list(c.nodes()), survey, footprints))
+    nodes = list(c.nodes())
+    c.write_json("trees.json", trees.trees(osm, nodes, survey, footprints))
+    things = furniture.furniture(osm, nodes, footprints)
+    c.write_json("furniture.json", things)
+    walls = [g for p in footprints for g in parts(p.simplify(0.2))]
+    shops = signs.shop_names(nodes, walls)
+    data = signs.signs(osm, nodes, footprints)
+    # The bus stop sign looks along the street, towards those who arrive on the near lane
+    data["signs"] += [["busStop", x, z, -dz, dx] for x, z, dx, dz, _ in things["busStops"]]
+    c.write_json("signs.json", dict(**data, shopNames=shops, streetNames=signs.street_names(osm, walls, [s[2:4] for s in shops])))
+    print("Signs:", len(data["signs"]), "crossings:", len(data["crossings"]), "shop names:", len(shops))
 
 
 if __name__ == "__main__":
