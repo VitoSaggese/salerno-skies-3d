@@ -18,6 +18,13 @@ test('the city loads and the buttons move the camera', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('if a landmark is missing, the city still loads', async ({ page }) => {
+  await page.route('**/castle.glb', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'yes', { timeout: 20_000 });
+  await expect(page.locator('#message')).toBeHidden();
+});
+
 test('without WebGL there is a clear message', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;

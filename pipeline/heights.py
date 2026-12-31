@@ -5,6 +5,7 @@ import numpy as np
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
 from rasterio.transform import from_origin
+from shapely import contains_xy
 from shapely.affinity import scale
 
 import common as c
@@ -31,6 +32,23 @@ class Survey:
         where = (x0, z0, nx, nz, 2)
         self.dsm = resample(lidar("dsm"), *where, Resampling.nearest)
         self.ndsm = self.dsm - resample(lidar("dtm"), *where, Resampling.nearest)
+
+    def samples(self, p):
+        """Measured points inside the footprint, away from the edges: x, z, elevation, height above ground."""
+        inner = p.buffer(-1)
+        empty = (np.zeros(0),) * 4
+        if inner.is_empty:
+            return empty
+        x0, z0, x1, z1 = inner.bounds
+        i0, j0 = max(int((z0 - self.z0) // 2), 0), max(int((x0 - self.x0) // 2), 0)
+        piece = self.dsm[i0:int((z1 - self.z0) // 2) + 2, j0:int((x1 - self.x0) // 2) + 2]
+        if not piece.size:
+            return empty
+        i, j = np.nonzero(np.isfinite(piece))
+        x, z = self.x0 + (j + j0) * 2.0, self.z0 + (i + i0) * 2.0
+        inside = contains_xy(inner, x, z)
+        i, j = i[inside] + i0, j[inside] + j0
+        return x[inside], z[inside], self.dsm[i, j], self.ndsm[i, j]
 
     def median(self, p):
         """Median of DSM - DTM inside the footprint, without the edges when there is room."""

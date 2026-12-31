@@ -2,12 +2,14 @@
 import collections
 
 import numpy as np
+import shapely
 from PIL import Image, ImageDraw
 from shapely.geometry import LineString, box
 from shapely.geometry.polygon import orient
 
 import common as c
 import heights
+import roofs
 import streets
 import terrain
 import trees
@@ -18,6 +20,8 @@ COLORS = dict(land="#a9a48c", grass="#7f9160", wood="#5f7a4c", beach="#dbcba4", 
 LANDMARKS = ["Castello di Arechi", "Palazzo di Città", "Stazione Marittima - Molo Manfredi", "Crescent di Salerno"]
 CATHEDRAL = 1572255916  # no name in OSM: recognised by its website, cattedraledisalerno.it
 SEAFRONT = 185483089  # a stretch of Lungomare Trieste
+# Buildings with a model made by landmarks.py
+MODELS = {"w104213919", "w1572255916", "w1572255917", "w109259979", "w398179921", "w670934102"}
 
 
 def elevation(h, grid, x, z):
@@ -33,6 +37,11 @@ def parts(p):
     return [g for g in getattr(p, "geoms", [p]) if g.geom_type == "Polygon" and g.area > 4]
 
 
+def rings(p):
+    """Decimetres [x, z, x, z, ...]: the outline first, then the courtyards."""
+    return [[round(v * 10) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *p.interiors)]
+
+
 def buildings(osm, grid, h, survey):
     area = c.boundary()
     tiles, methods, places = collections.defaultdict(list), collections.Counter(), {}
@@ -45,18 +54,20 @@ def buildings(osm, grid, h, survey):
             continue
         height, method = heights.height(tags, footprint, survey)
         methods[method] += 1
+        id = f"{e['type'][0]}{e['id']}"
         for p in parts(footprint.simplify(0.2)):
             p = orient(p)
             edge = np.array(p.exterior.segmentize(3).coords)
             ground = elevation(h, grid, edge[:, 0], edge[:, 1])
             base, top = float(ground.min()) - 1, float(np.median(ground)) + height
             top = max(top, float(ground.max()) + 2.5)  # on slopes the roof stays above ground
-            # Decimetres [x, z, x, z, ...]: the outline first, then the courtyards
-            rings = [[round(v * 10) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *p.interiors)]
             g = p.representative_point()
+            highest = lambda f: float(elevation(h, grid, *shapely.get_coordinates(f.boundary.segmentize(3)).T).max())
+            volumes = roofs.volumes(p, survey, highest) if method == "lidar" and id not in MODELS else None
+            shape = {"volumes": [[rings(f), round(y, 1), round(sx, 3), round(sz, 3)] for f, y, sx, sz in volumes]} if volumes else {}
             tiles[(int(g.x // c.TILE), int(g.y // c.TILE))].append(
-                dict(id=f"{e['type'][0]}{e['id']}", rings=rings, base=round(base, 1), top=round(top, 1),
-                     method=method, type=tags["building"]))
+                dict(id=id, rings=rings(p), base=round(base, 1), top=round(top, 1),
+                     method=method, type=tags["building"], **shape))
             name = "Duomo" if e["id"] == CATHEDRAL else tags.get("name")
             if name in LANDMARKS or name == "Duomo":
                 places[name.split(" - ")[0].replace(" di Salerno", "")] = [round(g.x, 1), round(top, 1), round(g.y, 1)]
