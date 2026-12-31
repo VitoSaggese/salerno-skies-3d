@@ -30,6 +30,18 @@ export class Grid {
     );
   }
 
+  // Height on the drawn triangle: what stands on the ground must touch the real surface
+  onMesh(x: number, z: number): number {
+    const { i, j, u, v } = this.cell(x, z);
+    const [b, c] = [this.at(j + 1, i), this.at(j, i + 1)];
+    if (u + v <= 1) {
+      const a = this.at(j, i);
+      return a + (b - a) * u + (c - a) * v;
+    }
+    const d = this.at(j + 1, i + 1);
+    return d + (c - d) * (1 - u) + (b - d) * (1 - v);
+  }
+
   private cell(x: number, z: number) {
     const { x0, z0, nx, nz, step } = this.info;
     const fx = Math.min(Math.max((x - x0) / step, 0), nx - 1.001);
