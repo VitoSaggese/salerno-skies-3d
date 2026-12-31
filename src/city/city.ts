@@ -20,7 +20,7 @@ export async function loadCity(): Promise<City> {
   ]);
   const material = new MeshLambertMaterial({ vertexColors: true });
   const group = new Group().add(
-    createTerrain(terrain, background),
+    createTerrain(terrain, background, data.ground),
     createSea(),
     ...tiles.map((tile) => new Mesh(buildingsGeometry(tile), material)),
   );

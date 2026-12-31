@@ -19,9 +19,11 @@ export interface SceneData {
   convergence: number; // radians from true north to grid north
   terrain: GridInfo;
   background: GridInfo;
+  ground: { file: string; width: number; depth: number };
   buildings: { file: string; x: number; z: number }[];
   heightMethods: Partial<Record<HeightMethod, number>>;
   places: Record<string, Point>;
+  bridges: { width: number; points: number[] }[]; // points: x, y, z
 }
 
 export const dataUrl = (file: string) => `${import.meta.env.BASE_URL}data/${file}`;
