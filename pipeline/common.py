@@ -59,6 +59,13 @@ def elements():
     return json.loads((RAW / "osm" / "area.json").read_text("utf8"))["elements"]
 
 
+def nodes():
+    """OSM nodes with their tags, in the scene: (tags, x, z)."""
+    for n in json.loads((RAW / "osm" / "nodes.json").read_text("utf8"))["elements"]:
+        x, z = to_scene(n["lon"], n["lat"])
+        yield n["tags"], float(x), float(z)
+
+
 def polygon(e):
     """Polygon of a closed way or a multipolygon relation, None if it is not an area."""
     if e["type"] == "way":
