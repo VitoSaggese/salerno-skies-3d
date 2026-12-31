@@ -19,4 +19,18 @@ export const en: Texts = {
   },
   live: 'Live',
   chosenTime: 'Chosen time',
+  loading: 'Loading the city…',
+  noWebgl:
+    'This device or browser cannot show 3D (WebGL is not available). Try updating the browser or turning on graphics acceleration.',
+  dataError: 'The city could not be loaded. Check your connection and reload the page.',
+  scene: 'Salerno in 3D. Arrow keys to move, Shift and arrows to rotate, plus and minus to zoom.',
+  goTo: 'Go to',
+  views: {
+    overview: 'Overview',
+    seafront: 'Seafront',
+    oldTown: 'Old town',
+    castle: 'Castle',
+    harbour: 'Harbour',
+  },
+  otherSources: 'Other sources',
 };
