@@ -16,7 +16,7 @@ it('draws every face of a building looking out', () => {
   const geometry = buildingsGeometry([{ ...cube, rings: cube.rings.map((r) => [...r]) }]);
   const position = geometry.getAttribute('position');
   const normal = geometry.getAttribute('normal');
-  expect(position.count).toBe(30); // four walls and the roof, two triangles each
+  expect(position.count).toBe(42); // 14 triangles: four walls and a roof with four pitches
   for (let i = 0; i < position.count; i += 3) {
     const middle = new Vector3();
     for (let k = 0; k < 3; k++) middle.add(new Vector3().fromBufferAttribute(position, i + k));

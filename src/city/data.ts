@@ -2,6 +2,9 @@ import { Grid, type GridInfo } from './grid';
 
 export type HeightMethod = 'osm' | 'lidar' | 'levels' | 'default';
 
+// Part of a building. The height is that of the roof at the first point
+export type Volume = [rings: number[][], height: number, slopeX: number, slopeZ: number];
+
 export interface Building {
   id: string;
   rings: number[][]; // decimetres [x, z, x, z, ...]: the outline, then the courtyards
@@ -9,6 +12,7 @@ export interface Building {
   top: number;
   method: HeightMethod;
   type: string;
+  volumes?: Volume[]; // read from the LiDAR
 }
 
 export type Point = [x: number, y: number, z: number];
