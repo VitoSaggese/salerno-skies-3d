@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { Grid } from '../src/city/grid';
+import { paintGeometry } from '../src/city/paint';
 
 interface Building { id: string; rings: number[][]; base: number; top: number; method: string }
 
@@ -97,4 +99,17 @@ it('has free space in front of every shop name', () => {
 it('has the names of the main streets', () => {
   const names = signs.streetNames.map(([name]: [string]) => name);
   expect(names).toEqual(expect.arrayContaining(['Via Roma', 'Via dei Mercanti', 'Lungomare Trieste']));
+});
+
+it('paints on the ground, facing up', () => {
+  const grid = new Grid(scene.terrain, new Int16Array(new Uint8Array(terrain).buffer));
+  const p = paintGeometry(signs, grid).getAttribute('position');
+  expect(p.count).toBeGreaterThan(5000);
+  let wrong = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    const [x, z] = [p.getX(i), p.getZ(i)];
+    const up = (p.getZ(i + 1) - z) * (p.getX(i + 2) - x) - (p.getX(i + 1) - x) * (p.getZ(i + 2) - z);
+    if (up <= 0 || Math.abs(p.getY(i) - grid.onMesh(x, z) - 0.04) > 0.01) wrong++;
+  }
+  expect(wrong).toBe(0);
 });
