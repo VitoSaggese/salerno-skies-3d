@@ -2,6 +2,7 @@ import { Group, Mesh, MeshLambertMaterial } from 'three';
 import { createBridges } from './bridges';
 import { buildingsGeometry } from './buildings';
 import { loadGrid, loadJson, type Building, type SceneData } from './data';
+import { createFurniture, type Furniture } from './furniture';
 import type { Grid } from './grid';
 import { loadLandmarks } from './landmarks';
 import { createSea } from './sea';
@@ -17,10 +18,11 @@ export interface City {
 export async function loadCity(): Promise<City> {
   const data = await loadJson<SceneData>('scene.json');
   const material = new MeshLambertMaterial({ vertexColors: true });
-  const [terrain, background, trees, landmarks, ...tiles] = await Promise.all([
+  const [terrain, background, trees, furniture, landmarks, ...tiles] = await Promise.all([
     loadGrid(data.terrain),
     loadGrid(data.background),
     loadJson<number[]>('trees.json'),
+    loadJson<Furniture>('furniture.json'),
     loadLandmarks(material),
     ...data.buildings.map(({ file }) => loadJson<Building[]>(file)),
   ]);
@@ -30,6 +32,7 @@ export async function loadCity(): Promise<City> {
     createSea(),
     createBridges(data.bridges),
     createTrees(trees, terrain),
+    createFurniture(furniture, terrain),
     ...landmarks.map((l) => l.mesh),
     ...tiles.map((tile) => new Mesh(buildingsGeometry(tile.filter((b) => !replaced.has(b.id))), material)),
   );
