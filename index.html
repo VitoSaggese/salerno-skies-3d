@@ -10,13 +10,29 @@
   </head>
   <body>
     <main id="scene">
+      <div id="labels" aria-hidden="true"></div>
+      <p id="message" role="status"></p>
       <div id="panels">
         <details id="cityBox" class="box" open>
           <summary><h1 id="title"></h1><span id="subtitle"></span></summary>
           <div id="cityContent"></div>
         </details>
       </div>
-      <footer><a id="language"></a></footer>
+      <div id="bottom">
+        <nav id="views"></nav>
+        <footer>
+          © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ·
+          <details id="credits">
+            <summary id="otherSources"></summary>
+            <p>
+              LiDAR <a href="https://sim.mase.gov.it/pst/">MASE</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified ·
+              Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018
+              provided under COPERNICUS by the European Union and ESA; all rights reserved
+            </p>
+          </details> ·
+          <a id="language"></a>
+        </footer>
+      </div>
     </main>
     <noscript>JavaScript is needed to see Salerno in 3D. <span lang="it">Per vedere Salerno in 3D serve JavaScript.</span></noscript>
     <script type="module" src="/src/main.ts"></script>
